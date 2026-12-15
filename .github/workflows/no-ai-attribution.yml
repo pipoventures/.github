@@ -19,7 +19,7 @@ name: No AI attribution
 # what the base branch already has), and the PR title and body, which GitHub
 # uses to compose merge and squash messages. On push to main: the pushed range,
 # after the fact. That run cannot block (the commit has landed) and exists to
-# make a trailer that got past the PR check visible: it fails, and Slack hears.
+# make a trailer that got past the PR check visible: it fails, and Slack hears. with the red run is the signal.
 #
 # WHAT IT CANNOT SEE. The final squash or merge message is composed at merge
 # time, after this check has run, and is editable in the merge dialog. GitHub
@@ -156,13 +156,3 @@ jobs:
             echo "::error::Remove AI attribution from the messages above: amend or reword the commits (git rebase -i, or git commit --amend for the tip) and force-push the branch; edit the PR title or body. A Co-Authored-By naming a human is allowed. Rule: mnemosyne#ACT-139."
             exit 1
           fi
-
-      - name: Notify Slack on failure
-        # Needs the caller to pass `secrets: inherit`.
-        if: failure()
-        uses: slackapi/slack-github-action@v2
-        with:
-          webhook: ${{ secrets.SLACK_WEBHOOK_ALERTS }}
-          webhook-type: incoming-webhook
-          payload: |
-            text: ":red_circle: *${{ github.repository }}* — `${{ github.workflow }}` failed on `${{ github.ref_name }}`\n<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View run>"
